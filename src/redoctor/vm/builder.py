@@ -44,9 +44,10 @@ from redoctor.unicode.ichar import IChar
 class ProgramBuilder:
     """Builds a VM program from a regex AST."""
 
-    def __init__(self, flags: Flags = None):
+    def __init__(self, flags: Flags = None, lookaround_as_empty: bool = False):
         self.program = Program()
         self.flags = flags or Flags()
+        self.lookaround_as_empty = lookaround_as_empty
         self.capture_count = 0
         self.named_captures = {}  # name -> index mapping for named backrefs
 
@@ -396,6 +397,8 @@ class ProgramBuilder:
 
     def _compile_lookaround(self, node: Node) -> None:
         """Compile lookaround assertions."""
+        if self.lookaround_as_empty:
+            return
         if isinstance(node, LookAhead):
             self._emit(Inst(OpCode.LOOKAHEAD_START))
             self._compile(node.child)
@@ -410,14 +413,16 @@ class ProgramBuilder:
             self._emit(Inst(OpCode.LOOKBEHIND_END))
 
 
-def build_program(pattern: Pattern) -> Program:
+def build_program(pattern: Pattern, lookaround_as_empty: bool = False) -> Program:
     """Build a VM program from a pattern.
 
     Args:
         pattern: The parsed regex pattern.
+        lookaround_as_empty: Compile lookahead and lookbehind as matching the
+            empty string, the approximation the automaton checker analyses.
 
     Returns:
         The compiled program.
     """
-    builder = ProgramBuilder(pattern.flags)
+    builder = ProgramBuilder(pattern.flags, lookaround_as_empty)
     return builder.build(pattern)

@@ -4,6 +4,7 @@ from redoctor.parser.parser import parse, Pattern
 from redoctor.parser.flags import Flags
 from redoctor.parser.ast import has_backreferences
 from redoctor.automaton.checker import AutomatonChecker
+from redoctor.automaton.validation import UNCONFIRMED_MESSAGE
 from redoctor.fuzz.checker import FuzzChecker
 from redoctor.recall.validator import RecallValidator, ValidationResult
 from redoctor.diagnostics.diagnostics import Diagnostics, Status
@@ -75,7 +76,12 @@ class HybridChecker:
             # If automaton checker returns unknown, use fuzz as fallback
             if result.status == Status.UNKNOWN:
                 fuzz_result = self.fuzz_checker.check_pattern(pattern)
-                if fuzz_result.is_vulnerable or fuzz_result.is_safe:
+                # The fuzzer cannot prove safety. When the automaton found
+                # ambiguity it could not confirm, only a fuzz finding settles it.
+                unconfirmed = result.message == UNCONFIRMED_MESSAGE
+                if fuzz_result.is_vulnerable or (
+                    fuzz_result.is_safe and not unconfirmed
+                ):
                     result = fuzz_result
 
             # If automaton says SAFE, trust it.

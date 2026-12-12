@@ -61,7 +61,7 @@ Time grows as the square of input length.
 
 ```python
 # Quadratic patterns
-check(r".*a.*a.*")         # O(n²)
+check(r"^.*a.*a$")         # O(n²)
 check(r"^(\w*\s*)*$")      # O(n²) with certain inputs
 ```
 
@@ -71,7 +71,7 @@ Time grows as the cube of input length.
 
 ```python
 # Cubic patterns
-check(r".*a.*a.*a.*")      # O(n³)
+check(r"^.*a.*a.*a$")      # O(n³)
 ```
 
 ### Impact Comparison

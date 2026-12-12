@@ -10,9 +10,12 @@ from redoctor.parser.ast import (
 from redoctor.automaton.eps_nfa_builder import build_eps_nfa
 from redoctor.automaton.complexity_analyzer import ComplexityAnalyzer, MatchMode
 from redoctor.automaton.witness import generate_attack_from_witness
+from redoctor.automaton.validation import UNCONFIRMED_MESSAGE, confirm_polynomial
+from redoctor.diagnostics.complexity import Complexity
 from redoctor.diagnostics.diagnostics import Diagnostics
 from redoctor.diagnostics.hotspot import Hotspot
 from redoctor.config import Config
+from redoctor.vm.builder import build_program
 from redoctor.exceptions import ParseError
 
 
@@ -108,6 +111,30 @@ class AutomatonChecker:
             complexity,
             repeat=self.config.attack_limit,
         )
+
+        # Ambiguity alone does not make a pattern slow: report a polynomial
+        # finding only with an input whose cost was measured, and with the
+        # degree that was measured.
+        if complexity.is_polynomial:
+            confirmed = None
+            if attack_pattern is not None:
+                try:
+                    # The NFA treats lookaround as empty, so the witness is
+                    # measured against the same approximation.
+                    program = build_program(pattern, lookaround_as_empty=True)
+                    confirmed = confirm_polynomial(
+                        program, attack_pattern, self.config.max_attack_length
+                    )
+                except Exception:
+                    confirmed = None
+            if confirmed is None:
+                return Diagnostics.unknown(
+                    pattern.source,
+                    checker="automaton",
+                    message=UNCONFIRMED_MESSAGE,
+                )
+            degree, attack_pattern = confirmed
+            complexity = Complexity.polynomial(degree)
 
         # Generate hotspot
         hotspot = None

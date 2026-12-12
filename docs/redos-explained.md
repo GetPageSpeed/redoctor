@@ -62,8 +62,8 @@ Processing time grows polynomially with input length:
 
 ```python
 # Polynomial patterns
-r".*a.*a.*"       # O(n²) - Multiple .*
-r".*a.*a.*a.*"    # O(n³) - Even more .*
+r"^.*a.*a$"      # O(n²) - Multiple .* before a part that can fail
+r"^.*a.*a.*a$"   # O(n³) - Even more .*
 ```
 
 ### Exponential O(2^n) - Critical 🚨

@@ -148,6 +148,18 @@ Uses **Strongly Connected Components** to detect vulnerability patterns:
 
 The SCC checker uses Tarjan's algorithm to find cycles, then analyzes transitions within each SCC for ambiguity.
 
+#### Polynomial Findings Are Measured
+
+Ambiguity alone does not make a pattern slow. `[^&]*(.*)` can split its input
+in many ways, yet nothing after it can fail, so the first attempt matches and
+the engine never tries another split.
+
+A polynomial finding is therefore confirmed before it is reported. ReDoctor
+builds inputs from the witness, runs them in its own VM at doubling sizes and
+measures how the step count grows. The reported degree is the measured one,
+and the reported attack string is the one that was measured. When no input
+grows faster than linearly, the result is `unknown`, never `vulnerable`.
+
 #### Exploitability Check
 
 Not all ambiguous patterns are exploitable. The `_is_multi_trans_exploitable` check considers:

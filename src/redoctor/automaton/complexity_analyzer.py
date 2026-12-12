@@ -174,7 +174,9 @@ class ComplexityAnalyzer:
             if can_reach_cycle:
                 # Found polynomial ambiguity: bidirectional connectivity
                 # This means the divergence can be created and accumulated
-                degree = min(len(divergent_pairs) + 1, 4)
+                # Provisional: the number of divergent pairs says nothing about
+                # the degree. The checker measures it from the witness.
+                degree = 2
 
                 prefix = self._find_path_to_pair(div_pair, product_trans)
                 suffix = self._find_path_to_accepting(div_pair, product_trans)
