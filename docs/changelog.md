@@ -10,6 +10,14 @@ All notable changes to ReDoctor are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] - 2026-12-12
+
+### Fixed
+
+- A polynomial finding is reported only with an input whose cost was measured in the VM. Ambiguous patterns that stay linear, such as `(.*)(?:&|^)utm_source=[^&]*(.*)`, `[^&]*(.*)` and the common email shape `^[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}$`, are no longer reported as vulnerable; they return `unknown`
+- The polynomial degree is measured from step growth. It used to be the number of ambiguous state pairs capped at 4, which reported most findings as O(n^4). When the step budget cuts the measurement short, the degree is a lower bound
+- The reported attack string is the one that was measured: a witness suffix that completed the match is replaced by one that fails it
+
 ## [0.1.5] - 2026-08-19
 
 ### Fixed
